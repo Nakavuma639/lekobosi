@@ -52,16 +52,25 @@ class AppServiceProvider extends ServiceProvider
      * Behind a hosting proxy, trust its forwarded headers so HTTPS is
      * detected; and generate https:// links (emails included) when forced.
      */
-    private function configureHttps(): void
-    {
-        if ($proxies = config('lekobosi.security.trusted_proxies')) {
-            TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
-        }
+    // private function configureHttps(): void
+    // {
+    //     if ($proxies = config('lekobosi.security.trusted_proxies')) {
+    //         TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+    //     }
 
-        if (config('lekobosi.security.force_https')) {
-            URL::forceScheme('https');
-        }
+    //     if (config('lekobosi.security.force_https')) {
+    //         URL::forceScheme('https');
+    //     }
+    // }
+
+    private function configureHttps(): void
+{
+    if (app()->environment('production')) {
+        URL::forceScheme('https');
     }
+
+    TrustProxies::at('*');
+}
 
     /**
      * Give the back-office navigation the count of new booking requests for
