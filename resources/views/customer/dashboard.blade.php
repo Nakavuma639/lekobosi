@@ -22,7 +22,7 @@
                 @if ($bookings->isEmpty())
                     <div class="px-6 py-16 text-center">
                         <p class="font-medium text-stone-800">You haven't made a booking yet</p>
-                        <p class="mx-auto mt-1 max-w-sm text-stone-500">Bookings you make while logged in appear here with their status, quote and balance.</p>
+                        <p class="mx-auto mt-1 max-w-sm text-stone-500">Your bookings appear here with their status, quote and balance.</p>
                         <a href="{{ route('bookings.create') }}" class="btn-brand mt-6">Request a booking</a>
                     </div>
                 @else
@@ -73,7 +73,7 @@
 
             <section class="rounded-xl bg-brand-700 p-6 text-white" aria-labelledby="help-heading">
                 <h2 id="help-heading" class="text-lg font-semibold text-white">Have a booking reference?</h2>
-                <p class="mt-2 text-sm text-brand-100">Check the status of any request, including ones you made without logging in.</p>
+                <p class="mt-2 text-sm text-brand-100">Check the status of any booking, including ones we took for you by phone or in person.</p>
                 <a href="{{ route('bookings.track') }}" class="btn-primary mt-5">Track a booking</a>
             </section>
         </aside>

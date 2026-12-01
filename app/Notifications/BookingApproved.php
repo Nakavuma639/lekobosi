@@ -33,7 +33,7 @@ class BookingApproved extends LoggedNotification
 
         return $mail
             ->line('We will contact you to finalise the menu and the deposit.')
-            ->action('View your booking status', route('bookings.track', ['reference' => $booking->reference]))
+            ->action('View your booking', $booking->customerUrl())
             ->line('Questions? Call or WhatsApp us on 0775 847 855.')
             ->salutation('Lekobosi Restaurant and Outside Catering');
     }

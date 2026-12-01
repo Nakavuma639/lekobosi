@@ -13,11 +13,12 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'site.home')->name('home');
 Route::view('/about', 'site.about')->name('about');
 Route::view('/services', 'site.services')->name('services');
-Route::get('/booking', [BookingController::class, 'create'])->name('bookings.create');
+Route::get('/booking', [BookingController::class, 'create'])
+    ->middleware(['auth', 'verified'])
+    ->name('bookings.create');
 Route::post('/booking', [BookingController::class, 'store'])
-    ->middleware('throttle:bookings')
+    ->middleware(['auth', 'verified', 'role:customer', 'throttle:bookings'])
     ->name('bookings.store');
-Route::get('/booking/submitted', [BookingController::class, 'confirmation'])->name('bookings.confirmation');
 Route::get('/availability', AvailabilityController::class)
     ->middleware('throttle:availability')
     ->name('availability');

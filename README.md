@@ -2,7 +2,7 @@
 
 The booking website and back office for **Lekobosi Restaurant and Outside Catering Services**, Kyankwanzi, Uganda.
 
-- **Customers:** browse the site, request a catering booking, and track it by reference. With an account, they also see their payments and balance.
+- **Customers:** browse the site, create an account to request a catering booking, and see their bookings, payments and balances in their dashboard. Anyone can check a booking's status with its reference.
 - **The owner and staff:** review and approve requests, keep a calendar of confirmed dates, record payments and print receipts, read contact messages, and run reports.
 
 Built with Laravel 13 (PHP 8.3+), MySQL/MariaDB, Blade, Tailwind CSS and Alpine.js. The business rules come from [`BACKEND_SPEC.md`](BACKEND_SPEC.md). How the original HTML frontend was integrated, and every place it differs from the spec, is in [`docs/FRONTEND_NOTES.md`](docs/FRONTEND_NOTES.md).
@@ -183,8 +183,8 @@ The settings the owner may want to change (capacity, notice, guests) are the ope
 
 | Role | Can |
 |---|---|
-| Guest | Browse, request a booking, track by reference, send a message, register |
-| Customer | Same, plus see their own bookings, payments and balances (`/account`) |
+| Guest | Browse, track by reference, send a message, register. Opening the booking form sends them to register or log in first. |
+| Customer | Browse, request a booking, track by reference, send a message, and see their own bookings, payments and balances (`/account`) |
 | Staff | View all bookings, enter phone/walk-in bookings, edit pending bookings, set quotes, record payments, print receipts, read messages, view reports |
 | Owner (admin) | Everything staff can, plus approve/reject/cancel bookings, void payments, mark messages read, download CSV reports, see turned-away requests, manage staff accounts |
 

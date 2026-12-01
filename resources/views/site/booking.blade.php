@@ -10,7 +10,7 @@
                 <ol class="mt-6 space-y-5 text-sm">
                     <li class="flex gap-4">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-semibold text-white">1</span>
-                        <span class="leading-relaxed">You get a booking reference as soon as you send this form. Keep it to track your request.</span>
+                        <span class="leading-relaxed">Your request appears in your dashboard with a booking reference as soon as you send this form.</span>
                     </li>
                     <li class="flex gap-4">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-semibold text-white">2</span>
@@ -31,6 +31,10 @@
         <form action="{{ route('bookings.store') }}" method="post" class="space-y-10 lg:col-span-2" novalidate>
             @csrf
 
+            @if (session('status'))
+                <p class="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">{{ session('status') }}</p>
+            @endif
+
             @if ($errors->any())
                 <div class="rounded-xl border border-brand-200 bg-brand-50 px-5 py-4" role="alert">
                     <p class="font-semibold text-brand-800">Please check the highlighted fields.</p>
@@ -48,10 +52,10 @@
 
             <fieldset class="space-y-6">
                 <legend class="font-display text-xl font-semibold text-stone-900">Your details</legend>
-                <x-site.field name="fullname" label="Full name" autocomplete="name" :value="$customer?->name" required />
+                <x-site.field name="fullname" label="Full name" autocomplete="name" :value="$customer->name" required />
                 <div class="grid gap-6 sm:grid-cols-2">
-                    <x-site.field name="email" label="Email address" type="email" autocomplete="email" :value="$customer?->email" required />
-                    <x-site.field name="phone" label="Phone number" type="tel" autocomplete="tel" placeholder="0772 123456" :value="$customer?->phone" required />
+                    <x-site.field name="email" label="Email address" type="email" autocomplete="email" :value="$customer->email" required />
+                    <x-site.field name="phone" label="Phone number" type="tel" autocomplete="tel" placeholder="0772 123456" :value="$customer->phone" required />
                 </div>
                 <x-site.field name="whatsapp" label="WhatsApp number" type="tel" placeholder="0772 123456"
                               hint="We send booking updates here. Leave it blank if it's the same as your phone number." />

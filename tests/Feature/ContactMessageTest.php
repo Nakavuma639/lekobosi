@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\ContactMessage;
+use App\Models\User;
 
 /**
  * A valid contact form submission.
@@ -93,5 +94,7 @@ it('has its own limit separate from bookings', function () {
     }
 
     $this->get(route('availability', ['month' => '2026-12']))->assertOk();
-    $this->post(route('bookings.store'), [])->assertSessionHasErrors('fullname');
+    $this->actingAs(User::factory()->create())
+        ->post(route('bookings.store'), [])
+        ->assertSessionHasErrors('fullname');
 });

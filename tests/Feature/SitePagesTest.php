@@ -10,7 +10,6 @@ it('renders each public page', function (string $routeName, string $heading) {
     'home' => ['home', 'Food for the days your family will talk about for years'],
     'about' => ['about', 'A family kitchen that grew into an events team'],
     'services' => ['services', 'What we cater'],
-    'booking' => ['bookings.create', 'Request a booking'],
     'track booking' => ['bookings.track', 'Track your booking'],
     'contact' => ['contact.create', 'Get in touch'],
     'login' => ['login', 'Welcome back'],
@@ -18,8 +17,10 @@ it('renders each public page', function (string $routeName, string $heading) {
 ]);
 
 it('renders the booking form with the field names the backend reads', function () {
-    $this->get(route('bookings.create'))
+    $this->actingAs(User::factory()->create())
+        ->get(route('bookings.create'))
         ->assertOk()
+        ->assertSee('Request a booking')
         ->assertSee('name="_token"', escape: false)
         ->assertSeeInOrder([
             'name="fullname"', 'name="email"', 'name="phone"', 'name="whatsapp"',
@@ -28,7 +29,8 @@ it('renders the booking form with the field names the backend reads', function (
 });
 
 it('offers the event types from the client frontend', function () {
-    $this->get(route('bookings.create'))
+    $this->actingAs(User::factory()->create())
+        ->get(route('bookings.create'))
         ->assertSeeInOrder(['Wedding', 'Introduction Ceremony', 'Birthday Party', 'Corporate Event', 'Conference', 'Other']);
 });
 

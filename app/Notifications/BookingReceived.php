@@ -29,7 +29,7 @@ class BookingReceived extends LoggedNotification
             ->line("**Your booking reference:** {$booking->reference}")
             ->line("**Event:** {$booking->event_type->label()}, {$booking->event_date->format('l, j F Y')}")
             ->line('The owner will review your request and let you know the decision. Your date is not held until the booking is approved.')
-            ->action('Track your booking', route('bookings.track', ['reference' => $booking->reference]))
+            ->action('View your booking', $booking->customerUrl())
             ->line('Questions? Call or WhatsApp us on 0775 847 855.')
             ->salutation('Lekobosi Restaurant and Outside Catering');
     }

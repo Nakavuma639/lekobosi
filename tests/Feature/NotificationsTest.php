@@ -56,7 +56,7 @@ describe('who gets told what', function () {
     it('emails the owner and the customer when a booking is submitted', function () {
         Notification::fake();
 
-        $this->post(route('bookings.store'), notificationBookingForm());
+        $this->actingAs(User::factory()->create())->post(route('bookings.store'), notificationBookingForm());
         $booking = Booking::query()->sole();
 
         Notification::assertSentOnDemand(NewBookingSubmitted::class, function (NewBookingSubmitted $notification, array $channels, AnonymousNotifiable $notifiable) use ($booking) {
@@ -114,7 +114,7 @@ describe('who gets told what', function () {
         Notification::fake();
         Booking::factory()->approved()->on('2026-12-12')->create();
 
-        $this->post(route('bookings.store'), notificationBookingForm());
+        $this->actingAs(User::factory()->create())->post(route('bookings.store'), notificationBookingForm());
 
         Notification::assertNothingSent();
     });
@@ -131,7 +131,7 @@ describe('who gets told what', function () {
 
 describe('delivery log', function () {
     it('records each email as sent once it is delivered', function () {
-        $this->post(route('bookings.store'), notificationBookingForm());
+        $this->actingAs(User::factory()->create())->post(route('bookings.store'), notificationBookingForm());
         $booking = Booking::query()->sole();
 
         $logs = NotificationLog::query()->where('booking_id', $booking->id)->get();
@@ -164,7 +164,7 @@ describe('delivery log', function () {
     it('skips and logs the owner alert when no admin email is configured', function () {
         config()->set('lekobosi.admin.notify_email', null);
 
-        $this->post(route('bookings.store'), notificationBookingForm());
+        $this->actingAs(User::factory()->create())->post(route('bookings.store'), notificationBookingForm());
 
         $adminLog = NotificationLog::query()->where('recipient_type', 'admin')->sole();
 
@@ -173,7 +173,7 @@ describe('delivery log', function () {
     });
 
     it('shows the delivery log on the booking page', function () {
-        $this->post(route('bookings.store'), notificationBookingForm());
+        $this->actingAs(User::factory()->create())->post(route('bookings.store'), notificationBookingForm());
         $booking = Booking::query()->sole();
 
         $this->actingAs(User::factory()->admin()->create())
@@ -188,10 +188,10 @@ describe('when the mail server is down', function () {
     it('still stores the booking and shows the reference', function () {
         breakTheMailServer();
 
-        $response = $this->post(route('bookings.store'), notificationBookingForm());
+        $response = $this->actingAs(User::factory()->create())->post(route('bookings.store'), notificationBookingForm());
 
         $booking = Booking::query()->sole();
-        $response->assertRedirect(route('bookings.confirmation'));
+        $response->assertRedirect(route('customer.dashboard'));
         $this->followRedirects($response)->assertOk()->assertSee($booking->reference);
 
         expect(NotificationLog::query()->where('booking_id', $booking->id)->pluck('status')->unique()->all())
@@ -228,7 +228,7 @@ describe('when the mail server is down', function () {
         Log::spy();
         breakTheMailServer();
 
-        $this->post(route('bookings.store'), notificationBookingForm());
+        $this->actingAs(User::factory()->create())->post(route('bookings.store'), notificationBookingForm());
 
         Log::shouldHaveReceived('warning')
             ->withArgs(fn (string $message, array $context) => ! str_contains(json_encode($context), '@'))
@@ -257,6 +257,25 @@ describe('email content', function () {
         expect($mail->subject)->toContain($booking->reference)
             ->and(implode(' ', $mail->introLines))->toContain($booking->reference)
             ->and($mail->actionUrl)->toBe(route('bookings.track', ['reference' => $booking->reference]));
+    });
+
+    it('links customers with an account to the booking in their dashboard', function (string $notification) {
+        $booking = Booking::factory()->forCustomer(User::factory()->create())->create();
+
+        $mail = (new $notification($booking))->toMail(new AnonymousNotifiable);
+
+        expect($mail->actionUrl)->toBe(route('customer.bookings.show', $booking));
+    })->with([
+        'request received' => [BookingReceived::class],
+        'request approved' => [BookingApproved::class],
+    ]);
+
+    it('links the approval email to tracking when the booking has no account', function () {
+        $booking = Booking::factory()->approved()->create();
+
+        $mail = (new BookingApproved($booking))->toMail(new AnonymousNotifiable);
+
+        expect($mail->actionUrl)->toBe(route('bookings.track', ['reference' => $booking->reference]));
     });
 
     it('includes the quote in the approval email when one was agreed', function () {

@@ -34,7 +34,7 @@
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-700 font-display font-semibold text-white">1</span>
                     <div>
                         <h3 class="text-lg font-semibold">Send your request</h3>
-                        <p class="mt-2 leading-relaxed text-stone-600">Tell us the date, the place and how many guests. You get a booking reference straight away.</p>
+                        <p class="mt-2 leading-relaxed text-stone-600">Create an account or log in, then tell us the date, the place and how many guests. Follow your request in your dashboard.</p>
                     </div>
                 </li>
                 <li class="flex gap-5">

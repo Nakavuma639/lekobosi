@@ -78,6 +78,17 @@ class Booking extends Model
     }
 
     /**
+     * Where the customer follows this booking: their account, or the public
+     * tracking page for phone and walk-in bookings with no account.
+     */
+    public function customerUrl(): string
+    {
+        return $this->user_id === null
+            ? route('bookings.track', ['reference' => $this->reference])
+            : route('customer.bookings.show', $this);
+    }
+
+    /**
      * The customer account the booking belongs to, if any.
      *
      * @return BelongsTo<User, $this>

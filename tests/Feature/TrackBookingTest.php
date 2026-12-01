@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\TrackBookingController;
 use App\Models\Booking;
+use App\Models\User;
 
 it('shows the empty track page without a reference', function () {
     $this->get(route('bookings.track'))
@@ -108,10 +109,10 @@ it('does not count visits to the empty page against the lookup limit', function 
     $this->get(route('bookings.track', ['reference' => $booking->reference]))->assertOk();
 });
 
-it('links from the booking confirmation straight to the tracking result', function () {
+it('lets a visitor track a booking made from a customer account', function () {
     $this->travelTo('2026-11-18 10:00:00');
 
-    $this->post(route('bookings.store'), [
+    $this->actingAs(User::factory()->create())->post(route('bookings.store'), [
         'fullname' => 'Amina Nakato',
         'email' => 'amina@example.com',
         'phone' => '0772123456',
@@ -123,8 +124,8 @@ it('links from the booking confirmation straight to the tracking result', functi
 
     $reference = Booking::query()->sole()->reference;
 
-    $this->get(route('bookings.confirmation'))
-        ->assertSee(route('bookings.track', ['reference' => $reference]), escape: false);
+    $this->post(route('logout'));
+    $this->assertGuest();
 
     $this->get(route('bookings.track', ['reference' => $reference]))
         ->assertOk()

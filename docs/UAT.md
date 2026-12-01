@@ -27,12 +27,12 @@ Work through each step in order. Tick **Pass** if what you see matches the "You 
 
 | # | Do this | You should see | Pass / Fail | Notes |
 |---|---|---|---|---|
-| B1 | As a visitor (not logged in), go to the website and click **Book an event**. | The booking form. | | |
-| B2 | Click **Send booking request** without filling anything in. | Messages under each required field explaining what's missing. | | |
-| B3 | Fill in the form with a test customer, **your test email address**, a date about a month away, 150 guests. Leave WhatsApp blank. Send it. | "We've received your booking request" with a reference like **LKB-XXXXXXXX**. Write the reference down. | | |
-| B4 | Check the test customer's inbox. | "We've received your booking request", with the same reference. | | |
+| B1 | As a visitor (not logged in), go to the website and click **Book an event**. Create an account with a test customer and **your test email address**. | **Create your account**, with a note that you need an account to book. After you create it, the booking form opens with your name, email and phone filled in. | | |
+| B2 | Click **Send booking request** without filling in the event details. | Messages under each required field explaining what's missing. | | |
+| B3 | Fill in the event details: a date about a month away, 150 guests. Leave WhatsApp blank. Send it. | **My bookings**, with "We've received your booking request", a reference like **LKB-XXXXXXXX**, and the new booking in the list. Write the reference down. | | |
+| B4 | Check the test customer's inbox and click **View your booking** in the email. | "We've received your booking request", with the same reference. The button opens the booking in your account. | | |
 | B5 | Check the owner's inbox. | "New booking request: …" with a **Review the booking** button. | | |
-| B6 | On the website, open **Track a booking** and enter the reference in lowercase. | Status **Pending**, the event and the date. **No** name, phone or location shown. | | |
+| B6 | Log out. On the website, open **Track a booking** and enter the reference in lowercase. | Status **Pending**, the event and the date. **No** name, phone or location shown. | | |
 | B7 | Track a made-up reference such as `LKB-22222222`. | "We couldn't find a booking with that reference…" | | |
 
 ## Part C: Staff take a phone booking
@@ -52,8 +52,8 @@ Work through each step in order. Tick **Pass** if what you see matches the "You 
 | D2 | Open the booking from Part B. Enter a quote of **4,500,000** and click **Approve booking**. | "…is now Approved." The quote shows UGX 4,500,000. | | |
 | D3 | Check the test customer's inbox. | "Your booking is confirmed", showing the quote. | | |
 | D4 | Track the reference on the website again. | Status **Approved**. | | |
-| D5 | As a visitor, try to book **the same date** as D2. | "That date is already booked. Please choose another date." | | |
-| D6 | As the owner, open **Bookings**, then **Turned-away requests**. | The visitor from D5 is listed, with call and WhatsApp links. | | |
+| D5 | Log in as a customer and try to book **the same date** as D2. | "That date is already booked. Please choose another date." | | |
+| D6 | As the owner, open **Bookings**, then **Turned-away requests**. | The customer from D5 is listed, with call and WhatsApp links. | | |
 | D7 | Open the phone booking from Part C. Type a reason ("We are away that weekend") and click **Reject booking**. | "…is now Rejected." The history shows the reason. | | |
 | D8 | On the D2 booking, click **Send on WhatsApp**. | WhatsApp opens with a ready-written confirmation message to the customer's number. | | |
 | D9 | Open **Calendar**. | The approved booking appears on its date in green. | | |
@@ -76,10 +76,12 @@ Work through each step in order. Tick **Pass** if what you see matches the "You 
 
 | # | Do this | You should see | Pass / Fail | Notes |
 |---|---|---|---|---|
-| F1 | As a visitor, click **Log in**, then **Create a customer account**, using a test email. | You're taken to **My bookings**, with a welcome message. | | |
-| F2 | Click **Request a booking**: your name, email and phone are already filled in. Send it. | The booking appears under **My bookings**. | | |
+| F1 | Log out. In a new private window, click **Log in**, then **Create a customer account**, using a different test email. | You're taken to **My bookings**, with a welcome message. | | |
+| F2 | Click **Request a booking**: your name, email and phone are already filled in. Add the event details and send it. | The booking appears under **My bookings**, with its reference. | | |
 | F3 | As the owner, approve it with a quote and record a deposit. Then, as the customer, refresh **My bookings** and open the booking. | "Paid X of Y, Balance Z", and the payment listed with its receipt number. | | |
-| F4 | Use the **Forgot password?** link on the login page. | A reset email arrives and the new password works. | | |
+| F4 | Log out, then use the **Forgot password?** link on the login page. | A reset email arrives and the new password works. | | |
+| F5 | Log out. Click **Book an event**, then the **log in** link, and log in with the same account. | The booking form opens straight after you log in. | | |
+| F6 | As staff, open the website and click **Book an event**. | The staff form for phone and walk-in bookings. | | |
 
 ## Part G: Messages and reports
 

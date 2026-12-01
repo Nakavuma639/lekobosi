@@ -11,6 +11,8 @@ use Carbon\CarbonImmutable;
 
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-11-18 10:00:00'));
+    $this->customer = User::factory()->create();
+    $this->actingAs($this->customer);
 });
 
 /**
@@ -35,17 +37,18 @@ function bookingForm(array $overrides = []): array
 }
 
 describe('a valid request', function () {
-    it('stores a pending booking and shows the reference on the confirmation page', function () {
+    it('stores a pending booking and shows it with its reference on the dashboard', function () {
         $response = $this->post(route('bookings.store'), bookingForm());
 
         $booking = Booking::query()->sole();
 
-        $response->assertRedirect(route('bookings.confirmation'));
+        $response->assertRedirect(route('customer.dashboard'));
         $this->followRedirects($response)
             ->assertOk()
-            ->assertSee($booking->reference)
+            ->assertSee("Your reference is {$booking->reference}.")
+            ->assertSee(route('customer.bookings.show', $booking))
             ->assertSee('Wedding')
-            ->assertSee('Saturday, 12 December 2026');
+            ->assertSee('12 Dec 2026');
 
         expect($booking->reference)->toMatch('/^LKB-[2-9A-HJKMNP-Z]{8}$/')
             ->and($booking->status)->toBe(BookingStatus::Pending)
@@ -58,7 +61,7 @@ describe('a valid request', function () {
             ->and($booking->event_location)->toBe('Kyankwanzi Parish Hall')
             ->and($booking->guest_count)->toBe(250)
             ->and($booking->extra_requirements)->toBe('Buffet for the reception.')
-            ->and($booking->user_id)->toBeNull();
+            ->and($booking->user_id)->toBe($this->customer->id);
     });
 
     it('writes the first status history row', function () {
@@ -102,7 +105,7 @@ describe('a valid request', function () {
             'reference' => 'LKB-HACKED00',
             'decided_by' => 1,
             'quoted_amount' => 1,
-            'user_id' => 99,
+            'user_id' => User::factory()->create()->id,
         ]));
 
         $booking = Booking::query()->sole();
@@ -111,7 +114,7 @@ describe('a valid request', function () {
             ->and($booking->reference)->not->toBe('LKB-HACKED00')
             ->and($booking->decided_by)->toBeNull()
             ->and($booking->quoted_amount)->toBeNull()
-            ->and($booking->user_id)->toBeNull();
+            ->and($booking->user_id)->toBe($this->customer->id);
     });
 });
 
@@ -124,11 +127,13 @@ describe('signed-in users', function () {
         expect(Booking::query()->sole()->user_id)->toBe($customer->id);
     });
 
-    it('does not link a booking made by a staff member to their account', function () {
-        $this->actingAs(User::factory()->staff()->create())->post(route('bookings.store'), bookingForm());
+    it('returns 403 and stores nothing when the back office posts the customer form', function (string $role) {
+        $this->actingAs(User::factory()->{$role}()->create())
+            ->post(route('bookings.store'), bookingForm())
+            ->assertForbidden();
 
-        expect(Booking::query()->sole()->user_id)->toBeNull();
-    });
+        expect(Booking::query()->count())->toBe(0);
+    })->with(['staff', 'admin']);
 
     it('prefills the form with the customer details', function () {
         $customer = User::factory()->create(['name' => 'Joseph Kato', 'phone' => '+256772999888']);
@@ -214,12 +219,11 @@ describe('date availability', function () {
     });
 });
 
-describe('confirmation page', function () {
-    it('redirects to the booking form when visited directly', function () {
-        Booking::factory()->create();
+it('shows the booking confirmation only once', function () {
+    $this->post(route('bookings.store'), bookingForm());
 
-        $this->get(route('bookings.confirmation'))->assertRedirect(route('bookings.create'));
-    });
+    $this->get(route('customer.dashboard'))->assertSee('received your booking request');
+    $this->get(route('customer.dashboard'))->assertDontSee('received your booking request');
 });
 
 it('does not count availability checks against the booking submission limit', function () {
@@ -228,7 +232,7 @@ it('does not count availability checks against the booking submission limit', fu
     }
 
     $this->post(route('bookings.store'), bookingForm())
-        ->assertRedirect(route('bookings.confirmation'));
+        ->assertRedirect(route('customer.dashboard'));
 });
 
 it('throttles repeated submissions from the same visitor', function () {

@@ -4,6 +4,14 @@
     <h1 class="text-3xl font-bold">Create your account</h1>
     <p class="mt-2 text-stone-600">Keep all your bookings, payments and balances in one place.</p>
 
+    @if ($wantsToBook)
+        <p class="mt-6 rounded-lg bg-saffron-50 px-4 py-3 text-sm text-stone-700">
+            You need an account to book an event. Create one below, or
+            <a href="{{ route('login') }}" class="font-semibold text-brand-700 hover:text-brand-800">log in</a>
+            if you already have one. We'll take you straight to the booking form.
+        </p>
+    @endif
+
     <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-5">
         @csrf
 

@@ -36,8 +36,8 @@ This file is the single source of truth for the backend. It is written for an AI
 
 | Role (`users.role`) | Who | Can do |
 |---|---|---|
-| *(guest)* | Anyone, not logged in | Browse, submit a booking, track by reference, send a contact message, register, log in |
-| `customer` | Registered customer | Everything a guest can, plus view own bookings and own payment balances |
+| *(guest)* | Anyone, not logged in | Browse, track by reference, send a contact message, register, log in |
+| `customer` | Registered customer | Everything a guest can, plus submit bookings and view own bookings and own payment balances |
 | `staff` | Authorised Lekobosi staff `[P]` | Enter phone/walk-in bookings, view bookings, record payments, view balances. **Cannot** approve/reject unless owner decides otherwise (see 13) |
 | `admin` | The owner `[BD][P]` | Everything: approve/reject, quotes, payments, reports, manage staff accounts, contact messages |
 
@@ -151,7 +151,7 @@ Direct mobile-money/card integration · stock control · staff payroll · mobile
 |---|---|---|
 | id | bigint PK | |
 | reference | string(16) | **unique**, see 6.2 |
-| user_id | FK users null | null for guest/phone/walk-in bookings |
+| user_id | FK users null | null for phone/walk-in bookings |
 | created_by | FK users null | staff/admin who entered it, if not self-service |
 | source | enum(`online`,`phone`,`walk_in`) | default `online` `[P]` |
 | customer_name | string(100) | |
@@ -243,7 +243,7 @@ See 2.1. Implement as a single `BookingAvailability` service used by: submission
 | Action | Guest | Customer | Staff | Admin |
 |---|:--:|:--:|:--:|:--:|
 | Register / log in | ✔ | — | — | — |
-| Submit booking | ✔ | ✔ | ✔ (on behalf) | ✔ |
+| Submit booking | — | ✔ | ✔ (on behalf) | ✔ (on behalf) |
 | Track by reference (status only) | ✔ | ✔ | ✔ | ✔ |
 | View own bookings + payments | — | ✔ (own only) | — | — |
 | View all bookings, calendar | — | — | ✔ | ✔ |
@@ -281,7 +281,7 @@ Prefix JSON routes with `/api` (adapt to Inertia if the frontend requires — ke
 | Method & path | Auth | Purpose |
 |---|---|---|
 | `GET /api/availability?month=YYYY-MM` | public | List of **full dates** in that month |
-| `POST /api/bookings` | public (user linked if logged in) | Submit booking |
+| `POST /api/bookings` | customer (booking linked to their account) | Submit booking |
 | `POST /api/bookings/track` (or `GET /api/bookings/track/{reference}`) | public, throttled | Look up status by reference |
 | `POST /api/contact` | public, throttled | Send contact message |
 
@@ -452,7 +452,7 @@ The agent proceeds with the **default** and flags these in `docs/FRONTEND_NOTES.
 | 1 | Can Lekobosi cater for more than one event on the same date? | `MAX_EVENTS_PER_DAY=1` |
 | 2 | Minimum notice before an event? | `MIN_LEAD_DAYS=1` |
 | 3 | Maximum guests per booking? | `MAX_GUESTS=5000` |
-| 4 | Must customers be logged in to book? | **No** — guests may book; if logged in the booking is linked to the account |
+| 4 | Must customers be logged in to book? | **Yes** (decided) — customers register or log in first, and the booking is linked to their account. Staff can still enter phone/walk-in bookings without one |
 | 5 | Exact list of event types? | Taken from the frontend dropdown |
 | 6 | May **staff** approve/reject, or owner only? | Owner (`admin`) only |
 | 7 | Should customers verify their email on registration? | Off (can be enabled later) |

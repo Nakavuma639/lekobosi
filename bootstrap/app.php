@@ -21,6 +21,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
         ]);
 
+        // Booking needs an account, and most people booking are new, so they
+        // go to registration. Every other protected page goes to login.
+        $middleware->redirectGuestsTo(fn (Request $request): string => $request->routeIs('bookings.create', 'bookings.store')
+            ? route('register')
+            : route('login'));
+
         $middleware->web(prepend: [
             SecurityHeaders::class,
         ], append: [

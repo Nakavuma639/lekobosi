@@ -43,8 +43,7 @@ Findings from Step 0 (spec §10) and every frontend ↔ spec mismatch. Rule: **f
 | Home | `/` | `home` | public |
 | About | `/about` | `about` | public |
 | Services | `/services` | `services` | public |
-| Booking | `/booking` (GET form, POST submit, 5/min) | `bookings.create`, `bookings.store` | public |
-| Booking received | `/booking/submitted` | `bookings.confirmation` | only straight after submitting (flashed reference) |
+| Booking | `/booking` (GET form, POST submit, 5/min) | `bookings.create`, `bookings.store` | customers; guests → register, then back to the form; admin/staff → `admin.bookings.create` (their POST gets 403). Submitting goes to `/account` with the reference. |
 | Full dates | `/availability?month=YYYY-MM` | `availability` | public JSON, dates only, 60/min |
 | Track booking | `/track-booking` | `bookings.track` | public |
 | Contact | `/contact` | `contact.create` | public |
@@ -124,7 +123,7 @@ None left: every spec screen now exists as a Breeze-styled admin page (Phases 4�
 
 ## 7. Open questions (spec §13) — defaults in use
 
-Configurable in `.env` / `config/lekobosi.php`: `MAX_EVENTS_PER_DAY=1`, `MIN_LEAD_DAYS=1`, `MAX_GUESTS=5000`. Guests may book without an account. Only `admin` approves/rejects. No email verification. WhatsApp disabled (`wa.me` links only). Approved → Rejected allowed for admin with a reason. No CAPTCHA (throttling + honeypot).
+Configurable in `.env` / `config/lekobosi.php`: `MAX_EVENTS_PER_DAY=1`, `MIN_LEAD_DAYS=1`, `MAX_GUESTS=5000`. Customers need an account to book online (replaces the original spec default); staff can still enter phone and walk-in bookings for people without one. Only `admin` approves/rejects. No email verification. WhatsApp disabled (`wa.me` links only). Approved → Rejected allowed for admin with a reason. No CAPTCHA (throttling + honeypot).
 
 `ADMIN_NOTIFY_EMAIL` points to the developer's address for testing. Switch it to the owner's before handover.
 

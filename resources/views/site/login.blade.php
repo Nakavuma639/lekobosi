@@ -8,6 +8,12 @@
         <p class="mt-6 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('status') }}</p>
     @endif
 
+    @if ($wantsToBook)
+        <p class="mt-6 rounded-lg bg-saffron-50 px-4 py-3 text-sm text-stone-700">
+            Log in to book an event. We'll take you straight to the booking form.
+        </p>
+    @endif
+
     <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
         @csrf
 
